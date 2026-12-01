@@ -34,9 +34,9 @@ Supports the DSH `0.2.2` series starting with `0.2.2-rc.1`. Verified on **Window
 
 ### Background settings
 
-![Background settings and Material You palette](docs/screenshots/background-settings.png)
+![Background settings with four Material You wallpaper color candidates](docs/screenshots/background-settings.png)
 
-*Upload or replace your own wallpaper, compare display modes, and inspect the extracted palette. This screenshot shows the settings before the four-scheme selector was added.*
+*Upload your own image, then preview and select up to four Material You (Monet) color candidates extracted from it under Wallpaper colors. This example shows all four options. Each selection updates the interface with matching light and dark themes.*
 
 ### Conversations
 
