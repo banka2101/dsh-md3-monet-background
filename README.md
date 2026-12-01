@@ -44,7 +44,7 @@
 
 *进入会话后，壁纸继续铺在聊天区下方。输入框和消息气泡使用从同一张图生成的容器色。*
 
-示例背景图片来自 Google、kieed 和 Microsoft Design。
+示例背景图片来自 Google、kieed、YuzuSoft 和 Microsoft Design。
 
 ## Agent README
 
