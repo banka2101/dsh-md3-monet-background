@@ -1,6 +1,6 @@
 {
   "name": "@local/theme-background",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "description": "DeepSeek Harness 自定义全窗背景插件，使用 Google Material Design 3 莫奈取色自动生成浅色与深色主题。",
   "keywords": ["dsh-plugin", "deepseek-harness", "wallpaper", "material-you"],
@@ -25,6 +25,7 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
+    "README.en.md",
     "AGENT_README.md",
     "docs/screenshots/*.png",
     "LICENSE",
