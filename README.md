@@ -10,13 +10,13 @@
 
 插件使用 Google **Material Design 3（Material You / 莫奈）** 从壁纸的小尺寸样本提取种子色。沙丘图会带来暖棕色界面，蓝色抽象图则会带来偏蓝的配色。按钮、选中项、输入框和菜单会一起换色，浅色和深色模式各有对应的底色、文字和图标颜色。
 
-在 **壁纸配色** 中可以预览和切换四套算法生成的方案。**柔和（Tonal Spot）** 提供协调的日常配色，**鲜明（Vibrant）** 强化主色彩度，**表现力（Expressive）** 使用更丰富的色相组合，**中性（Neutral）** 保留低彩度的克制观感。四套均使用 Google Material Color Utilities 的 HCT 动态配色算法，每套都有浅色与深色主题，选择会随壁纸保存在当前客户端。
+在 **壁纸配色** 中可以预览和切换最多四套来自图片的方案。插件使用 Google Material Color Utilities 的 Celebi 量化和 Score 评分，从壁纸中选择具有代表性、适合界面使用的候选色，再分别用 Tonal Spot / HCT 算法生成浅色与深色主题。图片可用色相较少时会提供较少的方案，灰度图片也使用自身的颜色。选择会随壁纸保存在当前客户端。
 
 在实时预览下，可以选择 **阅读优先** 让文字更清楚、**均衡** 兼顾图片和文字，或 **壁纸优先** 显示更多原图细节。图片取色和设置保存都在当前客户端完成。
 
 ## 安装
 
-在 DSH 打开 **插件 → 添加插件**，输入 `github:banka2101/dsh-md3-monet-background#v1.3.0`，安装后启用。也可以在同一入口填入下载的 `.tgz` 完整路径。 [发行安装包](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
+在 DSH 打开 **插件 → 添加插件**，输入 `github:banka2101/dsh-md3-monet-background#v1.3.1`，安装后启用。也可以在同一入口填入下载的 `.tgz` 完整路径。 [发行安装包](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
 
 适用于 DSH `0.2.2` 系列，从 `0.2.2-rc.1` 起。已在 Windows 桌面版 **DSH `0.2.2-rc.5`** 验证。
 

@@ -8,12 +8,7 @@ Images are stored locally at their original resolution, including 1080p and 4K, 
 
 ## Material You colors
 
-The plugin extracts a seed color from a small wallpaper sample and uses Google's Material Color Utilities HCT algorithms to generate four selectable schemes.
-
-- **Tonal** uses Tonal Spot for coordinated everyday colors.
-- **Vibrant** increases the colorfulness of the primary palette.
-- **Expressive** creates richer combinations through hue changes.
-- **Neutral** keeps colors subtle and close to grayscale.
+The plugin uses Google's Material Color Utilities Celebi quantization and Score ranking to select up to four representative seed colors from a small wallpaper sample. Each candidate becomes a coordinated light and dark theme through Tonal Spot / HCT. Images with fewer suitable hues offer fewer options. Grayscale images use a color from the image as their fallback.
 
 Each scheme includes matching light and dark themes for buttons, selections, inputs, menus, text, and surfaces. Preview the color cards in **Wallpaper colors** and select a scheme to apply it immediately. Your choice is saved locally with the wallpaper.
 
@@ -21,7 +16,7 @@ Choose **Readability first**, **Balanced**, or **Wallpaper first** to adjust the
 
 ## Installation
 
-Open **Plugins → Add plugin** in DSH and enter `github:banka2101/dsh-md3-monet-background#v1.3.0`, then enable the plugin. You can also download the `.tgz` bundle and enter its full local path in the same dialog. [Latest release](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
+Open **Plugins → Add plugin** in DSH and enter `github:banka2101/dsh-md3-monet-background#v1.3.1`, then enable the plugin. You can also download the `.tgz` bundle and enter its full local path in the same dialog. [Latest release](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
 
 Supports the DSH `0.2.2` series starting with `0.2.2-rc.1`. Verified on **Windows desktop DSH `0.2.2-rc.5`**.
 

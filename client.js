@@ -117,12 +117,6 @@ return {"Blend":It,"Cam16":z,"Contrast":H,"CorePalette":U,"DislikeAnalyzer":mt,"
     const WALLPAPER_DB = 'dsh.theme-background';
     const STORAGE_VERSION = 3;
     const NS = 'theme-background';
-    const COLOR_STYLES = {
-      tonal: MCU.SchemeTonalSpot,
-      vibrant: MCU.SchemeVibrant,
-      expressive: MCU.SchemeExpressive,
-      neutral: MCU.SchemeNeutral,
-    };
     // Target brightness distance from the active theme's end of the scale,
     // with limits so the choices still feel distinct on very light or dark photos.
     const APPEARANCES = {
@@ -135,7 +129,7 @@ return {"Blend":It,"Cam16":z,"Contrast":H,"CorePalette":U,"DislikeAnalyzer":mt,"
       image: null,
       name: '',
       seed: null,
-      colorStyle: 'tonal',
+      seedOptions: null,
       width: 0,
       height: 0,
       appearance: 'balanced',
@@ -154,10 +148,7 @@ return {"Blend":It,"Cam16":z,"Contrast":H,"CorePalette":U,"DislikeAnalyzer":mt,"
       'palette.title': 'Material You palette',
       'palette.seed': 'Seed color',
       'colorStyle.title': 'Wallpaper colors',
-      'colorStyle.tonal': 'Tonal',
-      'colorStyle.vibrant': 'Vibrant',
-      'colorStyle.expressive': 'Expressive',
-      'colorStyle.neutral': 'Neutral',
+      'colorStyle.option': 'Palette',
       'palette.primary': 'Primary',
       'palette.secondary': 'Secondary',
       'palette.tertiary': 'Tertiary',
@@ -194,10 +185,7 @@ return {"Blend":It,"Cam16":z,"Contrast":H,"CorePalette":U,"DislikeAnalyzer":mt,"
       'palette.title': 'Material You 色盘',
       'palette.seed': '种子色',
       'colorStyle.title': '壁纸配色',
-      'colorStyle.tonal': '柔和',
-      'colorStyle.vibrant': '鲜明',
-      'colorStyle.expressive': '表现力',
-      'colorStyle.neutral': '中性',
+      'colorStyle.option': '配色',
       'palette.primary': '主色',
       'palette.secondary': '辅助色',
       'palette.tertiary': '第三色',
@@ -319,18 +307,15 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
 `;
 
     let cachedSeed = null;
-    let cachedColorStyle = null;
     let cachedSchemes = null;
-    function schemesForSeed(seed, colorStyle) {
-      if (seed !== cachedSeed || colorStyle !== cachedColorStyle) {
+    function schemesForSeed(seed) {
+      if (seed !== cachedSeed) {
         const source = MCU.Hct.fromInt(seed);
-        const Scheme = COLOR_STYLES[colorStyle];
         cachedSchemes = {
-          light: new Scheme(source, false, 0),
-          dark: new Scheme(source, true, 0),
+          light: new MCU.SchemeTonalSpot(source, false, 0),
+          dark: new MCU.SchemeTonalSpot(source, true, 0),
         };
         cachedSeed = seed;
-        cachedColorStyle = colorStyle;
       }
       return cachedSchemes;
     }
@@ -343,12 +328,11 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
     }
 
     let cachedBaseSeed = null;
-    let cachedBaseColorStyle = null;
     let cachedBaseTokens = null;
 
-    function buildBaseTokens(seed, colorStyle) {
-      if (seed === cachedBaseSeed && colorStyle === cachedBaseColorStyle) return cachedBaseTokens;
-      const { light, dark } = schemesForSeed(seed, colorStyle);
+    function buildBaseTokens(seed) {
+      if (seed === cachedBaseSeed) return cachedBaseTokens;
+      const { light, dark } = schemesForSeed(seed);
       const hex = MCU.hexFromArgb;
       const tokens = {};
 
@@ -465,13 +449,12 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
       tokens['--dsw-specific-sidebar-fill'] = { light: 'transparent', dark: 'transparent' };
 
       cachedBaseSeed = seed;
-      cachedBaseColorStyle = colorStyle;
       cachedBaseTokens = tokens;
       return tokens;
     }
 
-    function paletteSwatches(seed, colorScheme, colorStyle) {
-      const scheme = schemesForSeed(seed, colorStyle)[colorScheme];
+    function paletteSwatches(seed, colorScheme) {
+      const scheme = schemesForSeed(seed)[colorScheme];
       return [
         ['palette.primary', scheme.primary],
         ['palette.secondary', scheme.secondary],
@@ -534,7 +517,9 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
         image: data.image,
         name: typeof data.name === 'string' ? data.name : '',
         seed: data.seed,
-        colorStyle: Object.hasOwn(COLOR_STYLES, data.colorStyle) ? data.colorStyle : DEFAULT_STATE.colorStyle,
+        seedOptions: Array.isArray(data.seedOptions) && data.seedOptions.length > 0 &&
+          data.seedOptions.length <= 4 && data.seedOptions.every(Number.isFinite) &&
+          data.seedOptions.includes(data.seed) ? [...new Set(data.seedOptions)] : null,
         width: Number.isFinite(data.width) ? Math.max(0, Math.round(data.width)) : 0,
         height: Number.isFinite(data.height) ? Math.max(0, Math.round(data.height)) : 0,
         appearance,
@@ -553,6 +538,17 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       return context.getImageData(0, 0, canvas.width, canvas.height).data;
+    }
+
+    function wallpaperSeeds(pixels) {
+      const colors = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        colors.push(MCU.argbFromRgb(pixels[i], pixels[i + 1], pixels[i + 2]));
+      }
+      const population = MCU.QuantizerCelebi.quantize(colors, 128);
+      // Keep a wallpaper-derived fallback for grayscale images too.
+      const dominant = [...population].sort((a, b) => b[1] - a[1])[0][0];
+      return MCU.Score.score(population, { desired: 4, fallbackColorARGB: dominant });
     }
 
     let storageQueue = Promise.resolve();
@@ -668,7 +664,7 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
           }
           if (state === null || typeof state.seed !== 'number') return;
           try {
-            tokenDispose = ctx.theme.overrideTokens(SOURCE, buildBaseTokens(state.seed, state.colorStyle));
+            tokenDispose = ctx.theme.overrideTokens(SOURCE, buildBaseTokens(state.seed));
           } catch (error) {
             console.error(error);
             publish({ error: tr('error.read') });
@@ -681,7 +677,7 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
             image: imageBlob ?? store.image,
             name: store.name,
             seed: store.seed,
-            colorStyle: store.colorStyle,
+            seedOptions: store.seedOptions,
             width: store.width,
             height: store.height,
             appearance: store.appearance,
@@ -713,12 +709,15 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
         }
 
         function measureLoadedWallpaper() {
-          if (store.brightness !== null || wallpaper.naturalWidth === 0 ||
+          if ((store.brightness !== null && store.seedOptions !== null) || wallpaper.naturalWidth === 0 ||
             !wallpaper.complete || wallpaper.getAttribute('src') !== store.image) return;
           try {
-            const brightness = imageBrightness(sampleImage(wallpaper, 64));
-            publish({ brightness });
+            const pixels = sampleImage(wallpaper, 160);
+            const seedOptions = store.seedOptions ?? wallpaperSeeds(pixels);
+            const seed = seedOptions.includes(store.seed) ? store.seed : seedOptions[0];
+            publish({ brightness: store.brightness ?? imageBrightness(pixels), seedOptions, seed });
             applyBackground();
+            applyTokens(store);
             void persistNow();
           } catch (error) {
             console.error(error);
@@ -783,14 +782,14 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
             if (sequence !== uploadSequence) return;
 
             let seed = 0xff7fc8b6;
+            let seedOptions = [seed];
             let brightness = null;
             let paletteFailed = false;
             try {
               const pixels = sampleImage(image, 160);
               brightness = imageBrightness(pixels);
-              const extracted = MCU.sourceColorFromImageBytes(pixels);
-              if (Number.isFinite(extracted)) seed = extracted;
-              else paletteFailed = true;
+              seedOptions = wallpaperSeeds(pixels);
+              seed = seedOptions[0];
             } catch (error) {
               console.error(error);
               paletteFailed = true;
@@ -799,6 +798,7 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
               image: blob,
               name: file.name,
               seed,
+              seedOptions,
               width: image.naturalWidth,
               height: image.naturalHeight,
               brightness,
@@ -821,8 +821,8 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
           void persistNow();
         }
 
-        function updateColorStyle(colorStyle) {
-          publish({ colorStyle });
+        function updateSeed(seed) {
+          publish({ seed });
           applyTokens(store);
           void persistNow();
         }
@@ -866,7 +866,7 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
           const hasImage = typeof state.image === 'string' && state.image.length > 0;
           const hasSeed = Number.isFinite(state.seed);
           const colorScheme = ctx.theme.getTheme().active.colorScheme === 'dark' ? 'dark' : 'light';
-          const swatches = hasSeed ? paletteSwatches(state.seed, colorScheme, state.colorStyle) : [];
+          const swatches = hasSeed ? paletteSwatches(state.seed, colorScheme) : [];
 
           const onPicked = (event) => {
             const file = event.target.files && event.target.files[0];
@@ -1066,16 +1066,16 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
                 h('fieldset', { className: 'tbx-modeField' },
                   h('legend', null, t('colorStyle.title')),
                   h('div', { className: 'tbx-colorStyles' },
-                    Object.keys(COLOR_STYLES).map((colorStyle) => h('label', { className: 'tbx-colorStyle', key: colorStyle },
+                    (state.seedOptions ?? [state.seed]).map((seed, index) => h('label', { className: 'tbx-colorStyle', key: seed },
                       h('input', {
-                        type: 'radio', name: colorStyleGroup, value: colorStyle,
-                        checked: state.colorStyle === colorStyle,
-                        onChange: () => updateColorStyle(colorStyle),
+                        type: 'radio', name: colorStyleGroup, value: seed,
+                        checked: state.seed === seed,
+                        onChange: () => updateSeed(seed),
                       }),
                       h('span', { className: 'tbx-colorDots', 'aria-hidden': true },
-                        paletteSwatches(state.seed, colorScheme, colorStyle).slice(0, 3).map(([role, color]) =>
+                        paletteSwatches(seed, colorScheme).slice(0, 3).map(([role, color]) =>
                           h('i', { key: role, style: { backgroundColor: color } }))),
-                      h('span', null, t(`colorStyle.${colorStyle}`)),
+                      h('span', null, `${t('colorStyle.option')} ${index + 1}`),
                     )),
                   ),
                 ),
