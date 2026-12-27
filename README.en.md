@@ -16,9 +16,9 @@ Choose **Readability first**, **Balanced**, or **Wallpaper first** to adjust the
 
 ## Installation
 
-Open **Plugins → Add plugin** in DSH and enter `github:banka2101/dsh-md3-monet-background#v1.3.1`, then enable the plugin. You can also download the `.tgz` bundle and enter its full local path in the same dialog. [Latest release](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
+Open **Plugins → Add plugin** in DSH and enter `github:banka2101/dsh-md3-monet-background#v1.4.0`, then enable the plugin. You can also download the `.tgz` bundle and enter its full local path in the same dialog. [Latest release](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
 
-Supports the DSH `0.2.2` series starting with `0.2.2-rc.1`. Verified on **Windows desktop DSH `0.2.2-rc.5`**.
+Supports the DSH `0.4.x` series starting with `0.4.0-rc.1`. Verified on **Windows desktop DSH `0.4.0-rc.1`**.
 
 ## Screenshots
 

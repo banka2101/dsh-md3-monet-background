@@ -16,9 +16,9 @@
 
 ## 安装
 
-在 DSH 打开 **插件 → 添加插件**，输入 `github:banka2101/dsh-md3-monet-background#v1.3.1`，安装后启用。也可以在同一入口填入下载的 `.tgz` 完整路径。 [发行安装包](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
+在 DSH 打开 **插件 → 添加插件**，输入 `github:banka2101/dsh-md3-monet-background#v1.4.0`，安装后启用。也可以在同一入口填入下载的 `.tgz` 完整路径。 [发行安装包](https://github.com/banka2101/dsh-md3-monet-background/releases/latest)
 
-适用于 DSH `0.2.2` 系列，从 `0.2.2-rc.1` 起。已在 Windows 桌面版 **DSH `0.2.2-rc.5`** 验证。
+适用于 DSH `0.4.x` 系列，从 `0.4.0-rc.1` 起。已在 Windows 桌面版 **DSH `0.4.0-rc.1`** 验证。
 
 ## 效果展示
 

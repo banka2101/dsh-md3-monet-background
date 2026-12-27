@@ -212,7 +212,7 @@ return {"Blend":It,"Cam16":z,"Contrast":H,"CorePalette":U,"DislikeAnalyzer":mt,"
 
     const CSS = String.raw`
 .tbx-section{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;max-width:720px;color:var(--dsw-alias-label-primary)}
-.tbx-title{margin:0;font-size:16px;font-weight:500;line-height:24px;color:var(--dsw-alias-label-primary)}
+.tbx-title{margin:0;font-size:18px;font-weight:500;line-height:28px;color:var(--dsw-alias-label-primary)}
 .tbx-intro{margin:0;font-size:14px;line-height:22px;color:var(--dsw-alias-label-secondary)}
 .tbx-card{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:14px;border:.5px solid var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l1));border-radius:var(--dsw-radius-xl,16px);background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-1))}
 .tbx-imageCard{container-type:inline-size}
@@ -285,9 +285,11 @@ body:has(> .tbx-backdrop) [class$="_frame"]:has(> [data-shell-overlay]),
 body:has(> .tbx-backdrop) [class$="_frame"]:has(> [data-shell-overlay])::before,
 body:has(> .tbx-backdrop) [class$="_frame"]:has(> [data-shell-overlay]) > :is([class$="_centerCol"],[data-rightbar-col],[data-shell-bottom]),
 body:has(> .tbx-backdrop) [class$="_frame"]:not([data-sidebar-drawer]):has(> [data-shell-overlay]) > [class$="_sidebarCol"],
-body:has(> .tbx-backdrop) [class$="_mainPanel"] [data-phase]:has(> [data-conversation-content]),
+body:has(> .tbx-backdrop) [class$="_mainPanel"] [data-phase]:has([data-conversation-content]),
 body:has(> .tbx-backdrop) [class$="_mainPanel"] [data-conversation-content] [data-composer-seat],
-body:has(> .tbx-backdrop) [data-global-panel] [data-testid="task-manager-page"]{
+body:has(> .tbx-backdrop) [data-global-panel] [data-testid="task-manager-page"],
+body:has(> .tbx-backdrop) [data-global-panel] [data-testid="task-manager-page"] > aside[class$="_detail"],
+body:has(> .tbx-backdrop) [data-global-panel] [data-testid="task-manager-page"] :is(footer[class$="_saveFooter"],p[class$="_saveFailure"],p[class$="_detailNotice"]){
   background:transparent!important
 }
 body:has(> .tbx-backdrop) [class$="_frame"][data-sidebar-drawer]:has(> [data-shell-overlay]) > [class$="_sidebarCol"]{
@@ -296,11 +298,17 @@ body:has(> .tbx-backdrop) [class$="_frame"][data-sidebar-drawer]:has(> [data-she
 body:has(> .tbx-backdrop) [data-global-panel]{
   --dsw-specific-sidebar-fill:var(--dsw-alias-bg-layer-1)
 }
-/* The plugin list's sticky header paints its background in this pseudo-element. */
+/* Sticky headers in the redesigned Plugins workspace (0.4+) and legacy bar pseudo-element. */
+body:has(> .tbx-backdrop) [data-global-panel] [data-plugin-bar],
+body:has(> .tbx-backdrop) [data-global-panel] [data-mobile] [class*="_searchHeader"],
+body:has(> .tbx-backdrop) [data-global-panel] [class*="_mobileBar"]{
+  background:transparent!important;
+  backdrop-filter:blur(12px)
+}
 body:has(> .tbx-backdrop) [data-global-panel] [data-plugin-bar]::before{
   content:none
 }
-/* The stock composer hardcodes white for these primary buttons. */
+/* Keep primary composer action glyph contrast aligned with Monet onPrimary. */
 body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
   color:var(--dsw-alias-label-primary-foreground)
 }
@@ -378,6 +386,7 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
         'alias-label-primary-bluish': 'onSurface',
         'alias-label-primary-dimmed': 'onSurfaceVariant',
         'alias-label-document-preview': 'onSurfaceVariant',
+        'alias-label-on-color': 'onPrimary',
         'alias-label-primary-foreground': 'onPrimary',
         'alias-label-primary-inverted': 'inverseOnSurface',
         'alias-brand-primary': 'primary',
@@ -390,6 +399,7 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
         'alias-state-done-primary': 'tertiary',
         'alias-state-error-primary': 'error',
         'alias-state-error-secondary': 'error',
+        'alias-button-contrast-fill': 'inverseSurface',
         'alias-button-primary-fill': 'primary',
         'alias-button-primary-dimmed': 'surfaceContainerHighest',
         'alias-button-info-fill': 'primary',
@@ -399,6 +409,8 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
         'alias-button-ghost-active-border': 'outline',
         'alias-button-ghost-active-fill': 'secondaryContainer',
         'alias-button-ghost-active-hover': 'surfaceContainerHighest',
+        'alias-card-fill': 'surfaceContainerLow',
+        'alias-card-fill-hover': 'surfaceContainer',
         'alias-interactive-bg-hover-solid': 'surfaceContainerHighest',
         'alias-tooltip-bg': 'surfaceContainerHighest',
         'alias-tooltip-label': 'onSurface',
@@ -445,6 +457,8 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
       tokens['--dsw-alias-button-tool-bar-fill'] = stateLayer('surfaceContainerHighest', 0.88, 0.88);
       tokens['--dsw-alias-button-tool-bar-fill-invisible'] = stateLayer('surfaceContainerHighest', 0.64, 0.64);
       tokens['--dsw-alias-button-tool-bar-hover'] = stateLayer('surfaceContainerHighest', 1, 1);
+      // Translucent frosted surface for MenuSurface dropdowns and context menus in DSH 0.4+.
+      tokens['--dsw-menu-surface-fill'] = stateLayer('surfaceContainerHigh', 0.82, 0.78);
       // Windows also reads this token for the native caption buttons' fill.
       tokens['--dsw-specific-sidebar-fill'] = { light: 'transparent', dark: 'transparent' };
 
@@ -1124,6 +1138,42 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
           };
         }, 'theme-background: applied state');
 
+        function BackgroundSectionIcon({ size = 16 } = {}) {
+          return h(
+            'svg',
+            {
+              width: size,
+              height: size,
+              viewBox: '0 0 16 16',
+              fill: 'none',
+              'aria-hidden': true,
+            },
+            h('rect', {
+              x: 1.75,
+              y: 2.75,
+              width: 12.5,
+              height: 10.5,
+              rx: 2,
+              stroke: 'currentColor',
+              strokeWidth: 1.35,
+            }),
+            h('circle', {
+              cx: 5.5,
+              cy: 6.25,
+              r: 1.15,
+              stroke: 'currentColor',
+              strokeWidth: 1.25,
+            }),
+            h('path', {
+              d: 'M2.75 11.75l3.1-3.1 2.25 2.1 1.75-1.65 3.4 2.65',
+              stroke: 'currentColor',
+              strokeWidth: 1.35,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }),
+          );
+        }
+
         ctx.slots.inject('settings.section', () =>
           ctx.slots.register(
             {
@@ -1133,6 +1183,16 @@ body:has(> .tbx-backdrop) [data-composer-card] button[class$="_primary"]{
               label: () => translate('section.title'),
             },
             BackgroundSection,
+          ));
+
+        ctx.slots.inject('settings.section.icon', () =>
+          ctx.slots.register(
+            {
+              name: 'settings.section.icon',
+              id: 'theme-background',
+              order: 5,
+            },
+            BackgroundSectionIcon,
           ));
       },
     };
